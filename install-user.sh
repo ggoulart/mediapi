@@ -10,11 +10,23 @@ KEYBOARD_LAYOUT=us
 # shellcheck source=/dev/null  # this Pi's own settings, outside the repository
 [ -f ~/.config/mediapi/mediapi.conf ] && . ~/.config/mediapi/mediapi.conf
 
+# The desktop's own config files that mediapi replaces are kept once, the first time
+# (<file>.before-mediapi), and put back by uninstall-user.sh.
+FIRST=1; [ -e ~/launcher/server.py ] && FIRST=0
+keep_original() {
+  if [ "$FIRST" = 1 ] && [ -f "$1" ] && [ ! -e "$1.before-mediapi" ]; then
+    cp -p "$1" "$1.before-mediapi"
+  fi
+}
+keep_original ~/.config/labwc/rc.xml
+keep_original ~/.config/labwc/environment
+keep_original ~/.config/wob/wob.ini
+
 mkdir -p ~/.config/mediapi ~/launcher/single-tab ~/bin ~/.config/systemd/user ~/.config/labwc ~/.config/wob \
   ~/.config/autostart ~/Desktop
 install -m644 launcher/server.py launcher/vpn.py launcher/index.html launcher/services.json ~/launcher/
 install -m644 launcher/single-tab/* ~/launcher/single-tab/
-install -m755 bin/* ~/bin/
+install -m755 bin/*.sh bin/*.py ~/bin/
 install -m644 systemd/*.service systemd/*.timer ~/.config/systemd/user/
 sed "s|~/bin/|$HOME/bin/|g" config/labwc/rc.xml > ~/.config/labwc/rc.xml
 sed "s|^XKB_DEFAULT_LAYOUT=.*|XKB_DEFAULT_LAYOUT=$KEYBOARD_LAYOUT|" config/labwc/environment > ~/.config/labwc/environment
@@ -45,7 +57,7 @@ has '^(bin/cec-keymap\.py|systemd/cec\.service)$'    && systemctl --user restart
 has '^(bin/wob-run\.sh|config/wob/|systemd/wob\.service)' && systemctl --user restart wob.service
 has '^systemd/.*\.timer$'                            && systemctl --user restart browser-restart-daily.timer mediapi-update.timer
 has '^config/labwc/'                                 && { kill -HUP "$(pidof labwc)" 2>/dev/null || true; }
-if has '^system/'; then  # install.sh itself changes mostly in comments: not flagged
+if grep -E '^system/' <<<"$changed" | grep -qvE '\.example$'; then  # install.sh itself: not flagged
   echo "WARNING: system files changed: run ~/mediapi/install.sh by hand (needs sudo)"
 fi
 # Chromium keeps old code of the unpacked extension: restart with a fresh service-worker cache.

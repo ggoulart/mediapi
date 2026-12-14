@@ -1,0 +1,41 @@
+name: Bug report (or "it works on my hardware")
+description: Something doesn't work, or you tried mediapi on hardware we haven't tested.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: mediapi version
+      description: The bottom-right corner of the home screen (e.g. "home v1.0.1 · ext 1.5").
+    validations:
+      required: true
+  - type: input
+    id: pi
+    attributes:
+      label: Raspberry Pi and system
+      description: Model and OS, e.g. "Pi 5, Raspberry Pi OS Trixie 64-bit".
+    validations:
+      required: true
+  - type: input
+    id: screen
+    attributes:
+      label: TV or projector, and remote
+      description: Brand and model, e.g. "XGIMI MoGo with its own remote".
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: >
+        From `journalctl --user -u launcher -u cec-remote -u mediapi-update -n 100`.
+        Remove anything personal (addresses, names, e-mails).
+      render: text
+  - type: markdown
+    attributes:
+      value: "Security problem? Please don't report it here: see SECURITY.md."

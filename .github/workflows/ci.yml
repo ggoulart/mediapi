@@ -19,12 +19,14 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Update script (releases, main, rewritten history)
         run: bash tests/test-update.sh
+      - name: Install and uninstall (in a fake home folder)
+        run: bash tests/test-install.sh
 
   lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: shellcheck
-        run: shellcheck install.sh install-user.sh update.sh bin/*.sh system/initramfs-hook-edid-xgimi tests/*.sh
+        run: shellcheck *.sh bin/*.sh system/initramfs-hook-edid-xgimi tests/*.sh
       - name: ruff
         run: pipx run ruff==0.17.7 check .

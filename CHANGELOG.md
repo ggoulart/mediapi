@@ -9,10 +9,20 @@ All notable changes to mediapi. Versions follow [semantic versioning](https://se
 - VPN providers: NordVPN and Mullvad (Mullvad not yet tested on the hardware), chosen with
   `VPN` in `mediapi.conf` (`auto` picks the app installed; `none` hides the VPN footer).
 - `VPN_LOCATIONS` in `mediapi.conf`: the VPN buttons and the countries they connect to.
-- `CHANGELOG.md`.
+- `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, issue and pull request templates.
+- `install.sh` checks the system first (Pi model, 64-bit, Trixie, labwc; `--force` to go on).
+- `uninstall.sh` / `uninstall-user.sh`: remove mediapi and put back the desktop's own config
+  files it replaced (`--purge` also removes your settings).
+- Tests for installing and uninstalling, in CI.
 
 ### Changed
 - The VPN footer's buttons come from the settings instead of being fixed in the page.
+- The XGIMI's display settings (EDID) are pinned only when that projector is the screen
+  connected (`--edid` / `--no-edid` to choose).
+- `system/cmdline.txt.example` without one installation's own values.
+
+### Fixed
+- `install-user.sh` failed if `bin/` had a `__pycache__` folder: only scripts are copied.
 
 ## [1.0.1] - 2026-12-14
 

@@ -28,8 +28,9 @@ Tested with:
 | Browser | Chromium with Widevine (from Raspberry Pi OS): Netflix plays at 1080p |
 
 Optional: a **VPN app**, NordVPN (installed by `install.sh`, `--no-nordvpn` skips it) or
-Mullvad (install its app yourself), for the VPN buttons; and the **XGIMI display settings** (`--no-edid` skips them; see [Known issues](#known-issues)).
-Other TVs and remotes that speak HDMI-CEC should work, but haven't been tested.
+Mullvad (install its app yourself), for the VPN buttons. Other TVs and remotes that speak
+HDMI-CEC should work, but haven't been tested: if you try one, please
+[tell us](https://github.com/ggoulart/mediapi/issues/new/choose) how it went.
 
 ## Install
 
@@ -40,13 +41,32 @@ Other TVs and remotes that speak HDMI-CEC should work, but haven't been tested.
    git clone https://github.com/ggoulart/mediapi.git ~/mediapi
    mkdir -p ~/.config/mediapi
    cp ~/mediapi/mediapi.conf.example ~/.config/mediapi/mediapi.conf   # optional: keyboard layout, updates
-   cd ~/mediapi && ./install.sh          # --no-nordvpn / --no-edid to skip those
+   cd ~/mediapi && ./install.sh
    sudo reboot
    ```
 3. Sign in to each service in Chromium, and to your VPN app (for NordVPN, with a token: the
    end of `install.sh` shows how).
 
 The Pi boots straight into the home screen and keeps itself up to date from then on.
+
+`install.sh` first checks the system (Raspberry Pi 5, 64-bit, Trixie, labwc) and stops if
+it isn't the tested one; it is safe to run again. Options:
+
+| Option | |
+|---|---|
+| `--no-nordvpn` | Don't install NordVPN (no VPN, or Mullvad) |
+| `--edid` / `--no-edid` | Pin the XGIMI projector's display settings, or never. By default they are pinned only when the XGIMI is the screen connected |
+| `--force` | Install even on a system that isn't the tested one |
+
+### Uninstall
+
+```sh
+cd ~/mediapi && ./uninstall.sh            # --purge also removes your settings
+sudo reboot
+```
+
+It removes mediapi's services, home screen, scripts, shortcuts and system settings, and puts
+back the desktop's own config files it had replaced. Chromium and the VPN app stay installed.
 
 ## Using it
 
@@ -161,8 +181,8 @@ Logs: `journalctl --user -u cec-remote -u launcher -u browser-restart -u browser
 ## Known issues
 
 - **Black screen with only a cursor** (XGIMI): the projector's display settings didn't
-  arrive at boot. `install.sh` pins them (EDID, 1080p60) from `system/xgimi-edid.bin`; skip
-  with `--no-edid` on other screens.
+  arrive at boot. `install.sh` pins them (EDID, 1080p60) from `system/xgimi-edid.bin` when
+  the XGIMI is connected (`--edid` to pin them anyway).
 - **The remote does nothing**: the XGIMI only sends key presses to a device that announces
   itself as a libcec adapter (vendor id `0x001582`, `cec-follower` running, "menu active").
   `cec.service` does this; other TVs may need something different.
@@ -177,10 +197,14 @@ Logs: `journalctl --user -u cec-remote -u launcher -u browser-restart -u browser
 
 ## Development
 
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Security problems:
+[SECURITY.md](SECURITY.md).
+
 ```sh
-python3 -m unittest discover -s tests     # home server, remote, logos, shortcuts, data files
+python3 -m unittest discover -s tests     # home server, VPN, remote, logos, shortcuts, data files
 bash tests/test-update.sh                 # the updater, against a fake GitHub
-shellcheck install.sh install-user.sh update.sh bin/*.sh tests/*.sh
+bash tests/test-install.sh                # install and uninstall, in a fake home folder
+shellcheck *.sh bin/*.sh tests/*.sh
 ruff check .
 ```
 

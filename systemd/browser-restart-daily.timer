@@ -1,0 +1,6 @@
+[Unit]
+Description=Restart Chromium every day at 07:00 (long sessions end up with stuck pages)
+[Timer]
+OnCalendar=*-*-* 07:00:00
+[Install]
+WantedBy=timers.target

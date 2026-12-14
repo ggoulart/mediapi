@@ -1,0 +1,8 @@
+# Local settings for this Pi. Copy to ~/.config/mediapi/mediapi.conf and edit.
+# Kept out of the repository; install-user.sh reads it on every install/update.
+
+# Keyboard layout (XKB), e.g. us, de, br, gb
+KEYBOARD_LAYOUT=us
+
+# Automatic updates: stable = the newest release (vX.Y.Z tag), main = every commit on main
+UPDATES=stable

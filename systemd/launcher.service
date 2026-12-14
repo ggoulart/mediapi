@@ -1,0 +1,7 @@
+[Unit]
+Description=mediapi home screen (port 8080, localhost only)
+[Service]
+ExecStart=/usr/bin/python3 %h/launcher/server.py
+Restart=always
+[Install]
+WantedBy=default.target

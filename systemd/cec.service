@@ -1,0 +1,12 @@
+[Unit]
+Description=Projector remote over HDMI-CEC (arrows/OK/Back)
+[Service]
+ExecStartPre=/usr/bin/cec-ctl -d /dev/cec0 --playback --osd-name mediapi --vendor-id 0x001582
+ExecStartPre=/usr/bin/python3 %h/bin/cec-keymap.py
+ExecStart=/usr/bin/cec-follower -d /dev/cec0
+ExecStartPost=/bin/sh -c "sleep 2; cec-ctl -d /dev/cec0 --active-source phys-addr=1.0.0.0; cec-ctl -d /dev/cec0 --to 0 --menu-status menu-state=activated"
+StandardOutput=null
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=default.target

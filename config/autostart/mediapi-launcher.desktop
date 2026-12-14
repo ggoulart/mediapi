@@ -1,0 +1,4 @@
+[Desktop Entry]
+Type=Application
+Name=Home screen
+Exec=sh -c "sleep 4; exec $HOME/bin/kiosk.sh"

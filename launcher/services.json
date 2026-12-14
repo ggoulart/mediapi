@@ -1,0 +1,13 @@
+[
+  {"id": "netflix", "name": "Netflix", "url": "https://www.netflix.com/browse", "icon_url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg", "bg": "#000", "fg": "#e50914"},
+  {"id": "prime", "name": "Prime Video", "url": "https://www.primevideo.com/", "icon_url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Amazon_Prime_Video_logo_%282024%29.svg", "bg": "#0779ff", "fg": "#fff"},
+  {"id": "disney", "name": "Disney+", "url": "https://www.disneyplus.com/home", "icon_url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Disney%2B_logo.svg", "invert": true, "bg": "radial-gradient(circle at 50% 30%,#1a3a8f,#040714 75%)", "fg": "#fff"},
+  {"id": "hbo", "name": "HBO Max", "url": "https://play.hbomax.com/", "icon_url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/HBO_Max_%282025%29.svg", "invert": true, "bg": "linear-gradient(160deg,#000 40%,#002be7)", "fg": "#fff"},
+  {"id": "globoplay", "name": "Globoplay", "url": "https://globoplay.globo.com/", "icon_url": false, "label": "globoplay", "font": "Nunito", "font_url": "https://fonts.googleapis.com/css2?family=Nunito:wght@800", "font_weight": 800, "bg": "#181818", "fg": "#fb0234"},
+  {"id": "youtube", "name": "YouTube", "url": "https://www.youtube.com/", "icon_url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/YouTube_Logo_2017.svg", "bg": "#fff", "fg": "#f00"},
+  {"id": "crunchyroll", "name": "Crunchyroll", "url": "https://www.crunchyroll.com/", "icon_url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Crunchyroll_Logo.svg", "invert": true, "bg": "#f47521", "fg": "#fff"},
+  {"id": "hayu", "name": "hayu", "url": "https://www.hayu.com/", "icon_url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Hayu_Logo_Coral_svg.svg", "bg": "#280032", "fg": "#ff285a"},
+  {"id": "dropout", "name": "Dropout", "url": "https://watch.dropout.tv/", "icon_url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Dropout_logo_bug_black.svg", "logo_size": "33%", "bg": "#feea3b", "fg": "#000"},
+  {"id": "2ndtry", "name": "2nd Try", "url": "https://watch.2ndtry.tv/", "bg": "linear-gradient(135deg,#3b4fe0,#12b5c9 55%,#17d6a0)", "fg": "#fff"},
+  {"id": "appletv", "name": "Apple TV", "url": "https://tv.apple.com/", "icon_url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Apple_TV_logo.svg", "invert": true, "bg": "linear-gradient(160deg,#2c2c2e,#000 70%)", "fg": "#fff"}
+]

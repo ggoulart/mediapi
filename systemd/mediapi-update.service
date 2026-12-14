@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily mediapi update from GitHub (while the home screen is showing)
+After=network-online.target
+[Service]
+Type=oneshot
+Environment=WAYLAND_DISPLAY=wayland-0
+ExecStart=%h/mediapi/update.sh --wait
+TimeoutStartSec=infinity

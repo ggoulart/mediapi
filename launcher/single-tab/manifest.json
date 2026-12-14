@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "mediapi single tab",
+  "description": "Going to the home screen closes every other tab (fullscreen hides tabs, so they pile up unseen); reloads the home screen if it gets stuck.",
+  "version": "1.5",
+  "permissions": [
+    "tabs",
+    "alarms",
+    "scripting",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "host_permissions": [
+    "http://localhost:8080/*"
+  ]
+}

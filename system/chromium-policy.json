@@ -1,0 +1,16 @@
+{
+  "HomepageLocation": "http://localhost:8080/",
+  "HomepageIsNewTabPage": false,
+  "ShowHomeButton": true,
+  "RestoreOnStartup": 4,
+  "RestoreOnStartupURLs": [
+    "http://localhost:8080/"
+  ],
+  "DefaultBrowserSettingEnabled": false,
+  "PromotionsEnabled": false,
+  "BrowserSignin": 0,
+  "TranslateEnabled": false,
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "PasswordManagerEnabled": false
+}

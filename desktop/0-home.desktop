@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Home screen
+Icon=go-home
+Exec=~/bin/browser.sh --start-fullscreen http://localhost:8080/

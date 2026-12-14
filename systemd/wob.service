@@ -1,0 +1,9 @@
+[Unit]
+Description=Volume bar on top of fullscreen video (wob)
+[Service]
+Environment=WAYLAND_DISPLAY=wayland-0
+ExecStart=%h/bin/wob-run.sh
+Restart=always
+RestartSec=2
+[Install]
+WantedBy=default.target

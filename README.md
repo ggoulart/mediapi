@@ -204,12 +204,14 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Security prob
 python3 -m unittest discover -s tests     # home server, VPN, remote, logos, shortcuts, data files
 bash tests/test-update.sh                 # the updater, against a fake GitHub
 bash tests/test-install.sh                # install and uninstall, in a fake home folder
+bash tests/test-container.sh              # install.sh/uninstall.sh for real, in a Raspberry Pi OS container (Docker)
 shellcheck *.sh bin/*.sh tests/*.sh
 ruff check .
 ```
 
-Tests use only Python's standard library. GitHub Actions runs all of this on every push and
-pull request. To publish a release, move the *Unreleased* notes in `CHANGELOG.md` under the
+Tests use only Python's standard library. Changes reach `main` through pull requests:
+GitHub Actions runs all of this on each one (the container test is skipped when only docs
+change), and `main` only accepts them when everything passes. To publish a release, move the *Unreleased* notes in `CHANGELOG.md` under the
 new version, commit, then:
 
 ```sh

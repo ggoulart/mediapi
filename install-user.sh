@@ -43,14 +43,15 @@ git describe --tags --always --dirty > ~/launcher/VERSION 2>/dev/null || date +%
 systemctl --user daemon-reload
 systemctl --user enable --quiet launcher.service wob.service cec.service cec-remote.service \
   browser-restart-daily.timer mediapi-update.timer
-systemctl --user start launcher.service browser-restart-daily.timer mediapi-update.timer
+# restart, not start: installing over a running copy must load the new home server
+systemctl --user restart launcher.service
+systemctl --user start browser-restart-daily.timer mediapi-update.timer
 
 [ "${1:-}" = "--restart-changed" ] || exit 0
 changed=$(git diff --name-only "$2" HEAD)
 has() { grep -qE "$1" <<<"$changed"; }
 echo "updated $(git describe --tags --always "$2") -> $(git describe --tags --always HEAD): $(tr '\n' ' ' <<<"$changed")"
 
-has '^launcher/(server|vpn)\.py$'                    && systemctl --user restart launcher.service
 has '^launcher/services\.json$'                      && { python3 bin/fetch-icons.py || true; python3 bin/desktop-entries.py || true; }
 has '^(bin/cec-remote\.py|systemd/cec-remote\.service)$' && systemctl --user restart cec-remote.service
 has '^(bin/cec-keymap\.py|systemd/cec\.service)$'    && systemctl --user restart cec.service

@@ -21,8 +21,13 @@ All notable changes to mediapi. Versions follow [semantic versioning](https://se
   connected (`--edid` / `--no-edid` to choose).
 - `system/cmdline.txt.example` without one installation's own values.
 
+- `install.sh` installs the newest release (what the daily update would pick), not the main
+  branch a fresh clone is on; `UPDATES=main` installs main.
+
 ### Fixed
 - `install-user.sh` failed if `bin/` had a `__pycache__` folder: only scripts are copied.
+- `install.sh` stopped halfway when `$USER` wasn't set (under `sudo -u`, cron or containers).
+- A fresh install went back to the previous release at its first update.
 
 ## [1.0.1] - 2026-12-14
 

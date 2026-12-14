@@ -26,7 +26,23 @@ done
 
 step() { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
 
+# Install what the daily update would pick: with UPDATES=stable (the default), the newest
+# release, not the main branch a fresh clone is on (the update would go back to the
+# release the next day). UPDATES=main installs main as it is.
+UPDATES=stable
+# shellcheck source=/dev/null  # this Pi's own settings, outside the repository
+[ -f ~/.config/mediapi/mediapi.conf ] && . ~/.config/mediapi/mediapi.conf
+if [ "$UPDATES" = stable ] && git symbolic-ref -q HEAD >/dev/null; then
+  newest=$(git tag -l 'v[0-9]*' --sort=-v:refname | head -1)
+  if [ -n "$newest" ] && [ "$(git rev-parse HEAD)" != "$(git rev-parse "$newest^{commit}")" ]; then
+    echo "Installing the newest release, $newest (UPDATES=main in mediapi.conf to install main)."
+    git -c advice.detachedHead=false checkout -q --detach "$newest"
+    exec ./install.sh "$@"
+  fi
+fi
+
 step "Checking the system"
+me=$(id -un)  # not $USER: unset under sudo -u, cron or containers
 [ "$(id -u)" != 0 ] || { echo "Run it as the desktop's user, not as root: it asks for sudo itself."; exit 1; }
 problems=()
 model=$(tr -d '\0' 2>/dev/null </proc/device-tree/model || echo "not a Raspberry Pi")
@@ -76,7 +92,7 @@ if [ "$NORD" = 1 ]; then
     sudo apt-get update
     sudo apt-get install -y nordvpn
   fi
-  sudo usermod -aG nordvpn "$USER"
+  sudo usermod -aG nordvpn "$me"
 fi
 
 if [ "$EDID" = 1 ]; then
@@ -104,7 +120,7 @@ step "Chromium policy (home page, no translation, no autofill, no saved password
 sudo install -Dm644 system/chromium-policy.json /etc/chromium/policies/managed/mediapi.json
 
 step "User files and services"
-sudo loginctl enable-linger "$USER"
+sudo loginctl enable-linger "$me"
 ./install-user.sh
 # wob, cec and cec-remote need the graphical session: they start at the next login
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then

@@ -1,0 +1,47 @@
+# Changelog
+
+All notable changes to mediapi. Versions follow [semantic versioning](https://semver.org/):
+`MAJOR.MINOR.PATCH`. The Pi installs a new version by itself (see *Updates* in the README).
+
+## [Unreleased]
+
+## [1.1.0] - 2026-12-14
+
+### Added
+- VPN providers: NordVPN and Mullvad (Mullvad not yet tested on the hardware), chosen with
+  `VPN` in `mediapi.conf` (`auto` picks the app installed; `none` hides the VPN footer).
+- `VPN_LOCATIONS` in `mediapi.conf`: the VPN buttons and the countries they connect to.
+- `CHANGELOG.md`.
+
+### Changed
+- The VPN footer's buttons come from the settings instead of being fixed in the page.
+
+## [1.0.1] - 2026-12-14
+
+### Added
+- Tests (standard library) and GitHub Actions: tests, shellcheck and ruff on every push.
+
+### Changed
+- README rewritten for people arriving at the project; new home screen picture.
+
+### Fixed
+- Logo downloads: any address other than `http(s)` is refused with an explicit error.
+
+## [1.0.0] - 2026-12-14
+
+First public release.
+
+- Home screen with the services as tiles, from `launcher/services.json` (merged with your
+  own `~/.config/mediapi/services.json`); the grid adapts to how many there are.
+- Logos downloaded at install (none shipped), with the name in brand colours and a free
+  font as fallback.
+- Projector remote over HDMI-CEC: tile navigation, mouse movement, edge scrolling, OK held
+  2 s reloads, Back goes home.
+- One-button NordVPN.
+- Self-healing: home screen watchdog, daily browser restart, persistent logs.
+- Automatic updates from GitHub releases (`UPDATES=stable`) or `main`.
+
+[Unreleased]: https://github.com/ggoulart/mediapi/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ggoulart/mediapi/compare/v1.0.1...v1.1.0
+[1.0.1]: https://github.com/ggoulart/mediapi/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/ggoulart/mediapi/releases/tag/v1.0.0

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mediapi home screen: serves the page and controls NordVPN (localhost only)."""
+"""mediapi home screen: serves the page and controls the VPN (localhost only)."""
 import json
 import os
 import shutil
@@ -10,6 +10,8 @@ import time
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 
+import vpn
+
 ROOT = Path(__file__).resolve().parent
 CONFIG = Path.home() / ".config/mediapi"
 # Icons: your own (~/.config/mediapi/icons) win over the ones fetch-icons.py downloaded
@@ -19,37 +21,44 @@ FONT_DIR = Path.home() / ".cache/mediapi/fonts"
 FONT_TYPES = {"woff2": "font/woff2", "woff": "font/woff", "ttf": "font/ttf", "otf": "font/otf"}
 FONT_PATH = re.compile(r"/fonts/([a-z0-9-]+)\.(woff2|woff|ttf|otf)")
 ICON_PATH = re.compile(r"/icons/(user|site)/([a-z0-9-]+)\.(svg|png|webp|jpg)")
-VPN_TARGETS = {"br": ["connect", "Brazil"], "us": ["connect", "United_States"],
-               "uk": ["connect", "United_Kingdom"], "off": ["disconnect"]}
-state = {"busy": None, "error": None, "home_seen": 0.0}
+# busy: the button being applied; chosen: the last location connected through this
+# server (some providers report a country that doesn't match the button's name)
+state = {"busy": None, "error": None, "chosen": None, "home_seen": 0.0}
 lock = threading.Lock()
 
 
-def nordvpn(*args, timeout=60):
-    r = subprocess.run(["nordvpn", *args], capture_output=True, text=True, timeout=timeout)
-    return r.returncode, (r.stdout + r.stderr)
-
-
 def vpn_status():
+    """The footer: the provider (None = no VPN: hidden), its buttons, and what is active."""
+    provider, locations = vpn.configured()
+    status = {"provider": provider and provider.command,
+              "locations": [{"id": x["id"], "label": x["label"]} for x in locations],
+              "connected": False, "country": None, "active": "off",
+              "busy": state["busy"], "error": state["error"]}
+    if provider is None:
+        return status
     try:
-        _, out = nordvpn("status", timeout=10)
-    except Exception as e:  # daemon down, etc.
-        return {"connected": False, "country": None, "busy": state["busy"], "error": str(e)}
-    out = out.replace("\r", "\n")  # strips the "spinner" the CLI prints
-    connected = bool(re.search(r"Status:\s*Connected", out))
-    m = re.search(r"Country:\s*(.+)", out)
-    return {
-        "connected": connected,
-        "country": m.group(1).strip() if (connected and m) else None,
-        "busy": state["busy"],
-        "error": state["error"],
-    }
+        connected, country = provider.status()
+    except FileNotFoundError:
+        status["error"] = f"{provider.command} is not installed"
+        return status
+    except Exception as e:  # daemon down, timeout...
+        status["error"] = str(e)
+        return status
+    status["connected"], status["country"] = connected, country
+    if connected:
+        ids = [x["id"] for x in locations]
+        status["active"] = (vpn.matching(locations, country)
+                            or (state["chosen"] if state["chosen"] in ids else None))
+    return status
 
 
-def run_vpn(target):
+def run_vpn(provider, target):
+    """target: a location dict, or None to disconnect."""
     try:
-        code, out = nordvpn(*VPN_TARGETS[target], timeout=90)
-        state["error"] = None if code == 0 else out.strip().splitlines()[-1][:200]
+        code, out = provider.connect(target["location"]) if target else provider.disconnect()
+        state["error"] = None if code == 0 else vpn.last_line(out)
+        if code == 0:
+            state["chosen"] = target and target["id"]
     except Exception as e:
         state["error"] = str(e)
     finally:
@@ -173,13 +182,17 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ("/api/here", "/api/away"):
             state["home_seen"] = time.monotonic() if self.path == "/api/here" else 0.0
             return self.send(200, "{}")
-        m = re.fullmatch(r"/api/vpn/(br|us|uk|off)", self.path)
+        m = re.fullmatch(r"/api/vpn/([a-z0-9-]+)", self.path)
         if not m:
+            return self.send(404, "{}")
+        provider, locations = vpn.configured()
+        target = next((x for x in locations if x["id"] == m.group(1)), None)
+        if provider is None or (target is None and m.group(1) != "off"):
             return self.send(404, "{}")
         if not lock.acquire(blocking=False):
             return self.send(409, json.dumps({"error": "busy"}))
         state["busy"], state["error"] = m.group(1), None
-        threading.Thread(target=run_vpn, args=(m.group(1),), daemon=True).start()
+        threading.Thread(target=run_vpn, args=(provider, target), daemon=True).start()
         self.send(202, json.dumps({"ok": True}))
 
 

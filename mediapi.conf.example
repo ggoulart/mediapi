@@ -6,3 +6,11 @@ KEYBOARD_LAYOUT=us
 
 # Automatic updates: stable = the newest release (vX.Y.Z tag), main = every commit on main
 UPDATES=stable
+
+# VPN buttons on the home screen: auto (the VPN app installed: nordvpn or mullvad),
+# nordvpn, mullvad, or none (no VPN footer)
+VPN=auto
+# The buttons, "label=location" separated by ";", with the location as the VPN app names it.
+# Defaults: NordVPN "Brazil=Brazil; US=United_States; UK=United_Kingdom",
+#           Mullvad "Brazil=br; US=us; UK=gb"
+#VPN_LOCATIONS="Brazil=Brazil; US=United_States; UK=United_Kingdom"

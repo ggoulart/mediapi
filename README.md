@@ -11,7 +11,8 @@ your services as large tiles, driven by the TV's own remote.
   service they move the mouse and click. Back always returns home.
 - **Your services**: one JSON list (name, address, colours). The grid adapts to how many
   there are, and their logos are downloaded at install (none are shipped).
-- **VPN in one button**: off, Brazil, USA or United Kingdom (NordVPN).
+- **VPN in one button**: pick a country from the home screen (NordVPN or Mullvad; the
+  countries are yours to choose).
 - **Looks after itself**: updates once a day from GitHub releases, restarts the browser
   daily, and reloads the home screen if it ever stops responding.
 
@@ -26,8 +27,8 @@ Tested with:
 | Remote | The projector's own remote (HDMI-CEC); a Rii mini X1 keyboard for typing |
 | Browser | Chromium with Widevine (from Raspberry Pi OS): Netflix plays at 1080p |
 
-Optional: **NordVPN** (the VPN buttons need it; `./install.sh --no-nordvpn` skips it) and
-the **XGIMI display settings** (`--no-edid` skips them; see [Known issues](#known-issues)).
+Optional: a **VPN app**, NordVPN (installed by `install.sh`, `--no-nordvpn` skips it) or
+Mullvad (install its app yourself), for the VPN buttons; and the **XGIMI display settings** (`--no-edid` skips them; see [Known issues](#known-issues)).
 Other TVs and remotes that speak HDMI-CEC should work, but haven't been tested.
 
 ## Install
@@ -42,8 +43,8 @@ Other TVs and remotes that speak HDMI-CEC should work, but haven't been tested.
    cd ~/mediapi && ./install.sh          # --no-nordvpn / --no-edid to skip those
    sudo reboot
    ```
-3. Sign in to each service in Chromium, and to NordVPN with a token (the end of
-   `install.sh` shows how).
+3. Sign in to each service in Chromium, and to your VPN app (for NordVPN, with a token: the
+   end of `install.sh` shows how).
 
 The Pi boots straight into the home screen and keeps itself up to date from then on.
 
@@ -107,6 +108,8 @@ Pi:
 |---|---|
 | `KEYBOARD_LAYOUT` | XKB layout, e.g. `us`, `de`, `br` |
 | `UPDATES` | `stable` (newest release, the default) or `main` (every commit) |
+| `VPN` | `auto` (the VPN app installed, the default), `nordvpn`, `mullvad` or `none` (no VPN footer) |
+| `VPN_LOCATIONS` | The buttons: `"label=location"` separated by `;`, the location as the VPN app names it. NordVPN: `"Brazil=Brazil; US=United_States; UK=United_Kingdom"` (the default); Mullvad: `"Brazil=br; US=us; UK=gb"` |
 
 Your `services.json`, icons and settings stay outside the repository: updates never touch
 them.
@@ -143,7 +146,7 @@ and the clone uses `git@github.com:<you>/mediapi.git`.
 |---|---|---|
 | Home screen | `launcher/server.py`, `launcher/index.html`, `launcher/services.json` | A local server (127.0.0.1:8080) serving the page, the services list, the icons and the VPN controls. Accepts only requests addressed to itself (Host/Origin checks). |
 | Logos | `bin/fetch-icons.py` | Downloads logos and fonts at install, only from public `http(s)` addresses. |
-| VPN | `server.py` (`/api/vpn`) | Calls the official `nordvpn` client. Nothing turns the VPN on by itself. |
+| VPN | `launcher/vpn.py`, `server.py` (`/api/vpn`) | Calls the VPN's official app (NordVPN; Mullvad is supported but not yet tested on the hardware). Nothing turns the VPN on by itself. Another VPN is one small class in `vpn.py` (`status`, `connect`, `disconnect`). |
 | Remote | `bin/cec-keymap.py`, `bin/cec-remote.py`, `systemd/cec*.service` | The Pi presents itself to the TV as a CEC adapter so it receives the remote's keys, and turns them into tile navigation or mouse movement. |
 | Volume | `bin/vol.sh`, `bin/wob-run.sh`, `config/wob/`, `systemd/wob.service` | A volume bar over the video. |
 | Keys and startup | `config/labwc/`, `config/autostart/`, `bin/kiosk.sh` | F1/F2 shortcuts; opens Chromium fullscreen on the home screen. |
@@ -182,11 +185,12 @@ ruff check .
 ```
 
 Tests use only Python's standard library. GitHub Actions runs all of this on every push and
-pull request. To publish a release:
+pull request. To publish a release, move the *Unreleased* notes in `CHANGELOG.md` under the
+new version, commit, then:
 
 ```sh
 git tag -a v1.2.0 -m "v1.2.0" && git push origin v1.2.0
-gh release create v1.2.0 --generate-notes
+gh release create v1.2.0 --notes "See CHANGELOG.md"
 ```
 
 No tokens, passwords or logins are kept in this repository: logins live only in each

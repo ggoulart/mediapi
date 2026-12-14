@@ -12,7 +12,7 @@ KEYBOARD_LAYOUT=us
 
 mkdir -p ~/.config/mediapi ~/launcher/single-tab ~/bin ~/.config/systemd/user ~/.config/labwc ~/.config/wob \
   ~/.config/autostart ~/Desktop
-install -m644 launcher/server.py launcher/index.html launcher/services.json ~/launcher/
+install -m644 launcher/server.py launcher/vpn.py launcher/index.html launcher/services.json ~/launcher/
 install -m644 launcher/single-tab/* ~/launcher/single-tab/
 install -m755 bin/* ~/bin/
 install -m644 systemd/*.service systemd/*.timer ~/.config/systemd/user/
@@ -38,7 +38,7 @@ changed=$(git diff --name-only "$2" HEAD)
 has() { grep -qE "$1" <<<"$changed"; }
 echo "updated $(git describe --tags --always "$2") -> $(git describe --tags --always HEAD): $(tr '\n' ' ' <<<"$changed")"
 
-has '^launcher/server\.py$'                          && systemctl --user restart launcher.service
+has '^launcher/(server|vpn)\.py$'                    && systemctl --user restart launcher.service
 has '^launcher/services\.json$'                      && { python3 bin/fetch-icons.py || true; python3 bin/desktop-entries.py || true; }
 has '^(bin/cec-remote\.py|systemd/cec-remote\.service)$' && systemctl --user restart cec-remote.service
 has '^(bin/cec-keymap\.py|systemd/cec\.service)$'    && systemctl --user restart cec.service

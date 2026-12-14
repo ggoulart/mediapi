@@ -75,25 +75,56 @@ class Services(Home):
         self.assertNotIn("font_file", by_id["netflix"])
 
 
+class FakeVpn:
+    command = "fakevpn"
+
+    def __init__(self, connected=False, country=None):
+        self.connected, self.country, self.calls = connected, country, []
+
+    def status(self):
+        return self.connected, self.country
+
+    def connect(self, location):
+        self.calls.append(("connect", location))
+        return 0, ""
+
+    def disconnect(self):
+        self.calls.append(("disconnect",))
+        return 0, ""
+
+
 class VpnStatus(unittest.TestCase):
-    def test_connected_with_spinner(self):
-        out = "\r-\r  \r\\\rStatus: Connected\nServer: Brazil #12\nCountry: Brazil\n"
-        with mock.patch.object(server, "nordvpn", return_value=(0, out)):
-            status = server.vpn_status()
-        self.assertTrue(status["connected"])
-        self.assertEqual(status["country"], "Brazil")
+    def setUp(self):
+        self.locations = server.vpn.parse_locations("Brazil=Brazil; US=United_States; Home=se-sto")
+        server.state.update(busy=None, error=None, chosen=None)
+
+    def status(self, provider):
+        with mock.patch.object(server.vpn, "configured", return_value=(provider, self.locations)):
+            return server.vpn_status()
+
+    def test_no_vpn_hides_the_footer(self):
+        status = self.status(None)
+        self.assertIsNone(status["provider"])
+
+    def test_buttons_and_active_location(self):
+        status = self.status(FakeVpn(connected=True, country="United States"))
+        self.assertEqual([x["label"] for x in status["locations"]], ["Brazil", "US", "Home"])
+        self.assertEqual(status["active"], "us")
+
+    def test_country_that_matches_no_button_uses_the_last_choice(self):
+        server.state["chosen"] = "home"
+        self.assertEqual(self.status(FakeVpn(connected=True, country="Sweden"))["active"], "home")
 
     def test_disconnected(self):
-        with mock.patch.object(server, "nordvpn", return_value=(0, "Status: Disconnected\n")):
-            status = server.vpn_status()
-        self.assertFalse(status["connected"])
-        self.assertIsNone(status["country"])
+        status = self.status(FakeVpn())
+        self.assertEqual((status["connected"], status["active"]), (False, "off"))
 
-    def test_client_missing(self):
-        with mock.patch.object(server, "nordvpn", side_effect=FileNotFoundError("nordvpn")):
-            status = server.vpn_status()
+    def test_app_missing(self):
+        broken = FakeVpn()
+        broken.status = mock.Mock(side_effect=FileNotFoundError(2, "No such file"))
+        status = self.status(broken)
         self.assertFalse(status["connected"])
-        self.assertIn("nordvpn", status["error"])
+        self.assertEqual(status["error"], "fakevpn is not installed")
 
 
 class Api(Home):
@@ -158,13 +189,39 @@ class Api(Home):
         self.request("POST", "/api/away", origin="http://localhost:8080")
         self.assertFalse(json.loads(self.request("GET", "/api/here")[2])["home"])
 
-    def test_vpn_unknown_target_and_busy(self):
-        self.assertEqual(self.request("POST", "/api/vpn/xx")[0], 404)
+    def vpn(self, provider):
+        locations = server.vpn.parse_locations("Brazil=Brazil; US=United_States")
+        patcher = mock.patch.object(server.vpn, "configured", return_value=(provider, locations))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def wait_idle(self):
+        with server.lock:  # the connect thread holds it until done
+            pass
+
+    def test_vpn_connect_and_disconnect(self):
+        fake = FakeVpn()
+        self.vpn(fake)
+        self.assertEqual(self.request("POST", "/api/vpn/us")[0], 202)
+        self.wait_idle()
+        self.assertEqual(self.request("POST", "/api/vpn/off")[0], 202)
+        self.wait_idle()
+        self.assertEqual(fake.calls, [("connect", "United_States"), ("disconnect",)])
+
+    def test_vpn_unknown_button_and_busy(self):
+        self.vpn(FakeVpn())
+        self.assertEqual(self.request("POST", "/api/vpn/uk")[0], 404)
+        self.assertEqual(self.request("POST", "/api/vpn/../x")[0], 404)
         self.assertTrue(server.lock.acquire(blocking=False))
         try:
-            self.assertEqual(self.request("POST", "/api/vpn/br")[0], 409)
+            self.assertEqual(self.request("POST", "/api/vpn/brazil")[0], 409)
         finally:
             server.lock.release()
+
+    def test_no_vpn_configured(self):
+        self.vpn(None)
+        self.assertEqual(self.request("POST", "/api/vpn/off")[0], 404)
+        self.assertIsNone(json.loads(self.request("GET", "/api/vpn")[2])["provider"])
 
 
 if __name__ == "__main__":

@@ -45,6 +45,17 @@ class OtherFiles(unittest.TestCase):
         conf = (ROOT / "mediapi.conf.example").read_text()
         self.assertRegex(conf, r"(?m)^UPDATES=(stable|main)$")
         self.assertRegex(conf, r"(?m)^KEYBOARD_LAYOUT=\w+$")
+        self.assertRegex(conf, r"(?m)^#? ?VPN=(auto|none|nordvpn|mullvad)\b")
+
+    def test_installer_copies_every_home_screen_file(self):
+        installer = (ROOT / "install-user.sh").read_text()
+        for f in ("server.py", "vpn.py", "index.html", "services.json"):
+            with self.subTest(f):
+                self.assertIn(f"launcher/{f}", installer)
+        shipped = {f.name for f in (ROOT / "launcher").iterdir()
+                   if f.is_file() and not f.name.startswith(".")}
+        self.assertEqual(shipped, {"server.py", "vpn.py", "index.html", "services.json"},
+                         "a new file in launcher/: add it to install-user.sh and this test")
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_javascript_parses(self):

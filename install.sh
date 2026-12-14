@@ -6,7 +6,7 @@
 # (update.sh) and installs the user-level part (install-user.sh). This script (sudo parts)
 # only needs to run again when system/ changes.
 # Options:
-#   --no-nordvpn   don't install NordVPN
+#   --no-nordvpn   don't install NordVPN (no VPN, or Mullvad: see VPN in mediapi.conf.example)
 #   --no-edid      don't pin the projector EDID (use if it isn't the XGIMI)
 set -euo pipefail
 cd "$(dirname "$0")"

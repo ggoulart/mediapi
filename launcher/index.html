@@ -37,6 +37,7 @@
   /* versions in the corner: home files installed (VERSION) / extension Chromium is running */
   #ver { position:fixed; right:1.2vw; bottom:.6vh; font-size:1.3vh; color:#4a4e5a;
     font-variant-numeric:tabular-nums; pointer-events:none; }
+  footer[hidden] { display:none; }  /* no VPN configured */
   footer { display:flex; align-items:center; gap:2vw; background:var(--card);
     border-radius:2vh; padding:2.2vh 2.5vw; }
   #status { flex:1; font-size:2.8vh; display:flex; align-items:center; gap:1.2vw; }
@@ -65,18 +66,14 @@
 
 <main class="grid"></main>
 
-<footer>
+<footer hidden>
   <div id="status"><span class="dot" id="dot"></span><span id="stext">VPN: checking…</span> <span id="err"></span></div>
   <button class="vbtn" data-vpn="off">No VPN</button>
-  <button class="vbtn" data-vpn="br">VPN Brazil</button>
-  <button class="vbtn" data-vpn="us">VPN US</button>
-  <button class="vbtn" data-vpn="uk">VPN UK</button>
 </footer>
 <div id="ver">home <span id="ver-home">…</span> · ext <span id="ver-ext">—</span></div>
 
 <script>
 const $ = s => document.querySelector(s);
-const NAMES = { br: "Brazil", us: "US", uk: "United Kingdom", off: "disconnecting" };
 
 function tick() {
   const d = new Date();
@@ -84,28 +81,48 @@ function tick() {
   $("#date").textContent = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 }
 
+// VPN footer: the buttons come from the server (mediapi.conf: VPN, VPN_LOCATIONS);
+// without a VPN it stays hidden.
+let vpnButtons = "";
+function vpnFooter(s) {
+  const footer = $("footer");
+  if (footer.hidden !== !s.provider) {
+    footer.hidden = !s.provider;
+    layoutGrid();  // the tiles get (or give back) the footer's room
+  }
+  const key = JSON.stringify(s.locations);
+  if (key === vpnButtons) return;
+  vpnButtons = key;
+  footer.querySelectorAll(".vbtn:not([data-vpn=off])").forEach(b => b.remove());
+  for (const loc of s.locations) {
+    const b = Object.assign(document.createElement("button"),
+      { className: "vbtn", textContent: "VPN " + loc.label });
+    b.dataset.vpn = loc.id;
+    footer.append(b);
+  }
+  footer.querySelectorAll(".vbtn").forEach(b => b.onclick = async () => {
+    await fetch("/api/vpn/" + b.dataset.vpn, { method: "POST" });
+    refresh();
+  });
+}
+
 async function refresh() {
   try {
     const s = await (await fetch("/api/vpn")).json();
+    vpnFooter(s);
+    if (!s.provider) return;
+    const label = id => (s.locations.find(l => l.id === id) || {}).label || id;
     $("#dot").className = "dot" + (s.busy ? " busy" : s.connected ? " on" : "");
     $("#stext").textContent = s.busy
-      ? (s.busy === "off" ? "VPN: disconnecting…" : `VPN: connecting (${NAMES[s.busy]})…`)
-      : s.connected ? `VPN on: ${s.country}` : "VPN off";
+      ? (s.busy === "off" ? "VPN: disconnecting…" : `VPN: connecting (${label(s.busy)})…`)
+      : s.connected ? `VPN on: ${s.country || label(s.active)}` : "VPN off";
     $("#err").textContent = s.error ? "⚠ " + s.error : "";
-    const current = s.connected
-      ? (/brazil/i.test(s.country || "") ? "br" : /united states/i.test(s.country || "") ? "us" : /united kingdom/i.test(s.country || "") ? "uk" : "x")
-      : "off";
     document.querySelectorAll(".vbtn").forEach(b => {
       b.disabled = !!s.busy;
-      b.classList.toggle("active", !s.busy && b.dataset.vpn === current);
+      b.classList.toggle("active", !s.busy && b.dataset.vpn === s.active);
     });
   } catch { $("#stext").textContent = "VPN: service unavailable"; }
 }
-
-document.querySelectorAll(".vbtn").forEach(b => b.onclick = async () => {
-  await fetch("/api/vpn/" + b.dataset.vpn, { method: "POST" });
-  refresh();
-});
 // Tiles: the services list (default merged with ~/.config/mediapi/services.json), each
 // showing only its logo/icon; the name, in the service's colours, only when there is no
 // icon or it fails to load.
@@ -210,8 +227,9 @@ window.addEventListener("pagehide", () => navigator.sendBeacon("/api/away"));
 // ext version: written by the single-tab extension (stays "—" if Chromium runs an old copy)
 fetch("/api/version").then(r => r.json()).then(v => { $("#ver-home").textContent = v.home; }).catch(() => {});
 tick(); setInterval(tick, 10000);
-refresh(); setInterval(refresh, 3000);
-loadTiles().then(() => { const t = $(".tile"); t ? t.focus() : focusFirst(); });
+setInterval(refresh, 3000);
+// the VPN state first (whether the footer shows changes the tiles' size), but never wait long
+Promise.race([refresh(), new Promise(r => setTimeout(r, 1500))]).then(loadTiles).then(() => { const t = $(".tile"); t ? t.focus() : focusFirst(); });
 // cursor: only shows on real mouse/touchpad movement
 let cursorTimer;
 // Chromium only applies the hidden cursor after the mouse moves: on arrival, ask the

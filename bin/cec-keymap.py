@@ -7,6 +7,7 @@ Usage: cec-keymap.py [--show]
 """
 import fcntl
 import glob
+from pathlib import Path
 import struct
 import sys
 
@@ -21,7 +22,7 @@ NAMES = {0x00: "select/OK", 0x01: "up", 0x02: "down", 0x03: "left", 0x04: "right
 
 def find_device():
     for path in sorted(glob.glob("/sys/class/input/event*/device/name")):
-        if open(path).read().strip() == "vc4-hdmi-0":
+        if Path(path).read_text().strip() == "vc4-hdmi-0":
             return "/dev/input/" + path.split("/")[4]
     sys.exit("CEC device vc4-hdmi-0 not found")
 

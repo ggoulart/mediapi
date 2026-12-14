@@ -17,6 +17,7 @@ import subprocess
 import threading
 import time
 import urllib.request
+from pathlib import Path
 
 # System wlrctl (apt), or extracted into ~/.local/opt when installed without sudo
 WLRCTL = shutil.which("wlrctl") or os.path.expanduser("~/.local/opt/wlrctl/usr/bin/wlrctl")
@@ -141,7 +142,7 @@ def watch_touchpad():
     """If the touchpad/mouse is used, the estimated position is no longer valid."""
     global pos
     for path in sorted(glob.glob("/sys/class/input/event*/device/name")):
-        if "mouse" in open(path).read().lower():
+        if "mouse" in Path(path).read_text().lower():
             dev = "/dev/input/" + path.split("/")[4]
             def reader(d=dev):
                 global pos
@@ -207,14 +208,14 @@ ok = Ok()
 
 def find_device():
     for path in sorted(glob.glob("/sys/class/input/event*/device/name")):
-        if open(path).read().strip() == "vc4-hdmi-0":
+        if Path(path).read_text().strip() == "vc4-hdmi-0":
             return "/dev/input/" + path.split("/")[4]
     raise SystemExit("CEC device vc4-hdmi-0 not found")
 
 
 def main():
     dev = find_device()
-    f = open(dev, "rb", buffering=0)
+    f = open(dev, "rb", buffering=0)  # noqa: SIM115  (open for the program's whole life)
     fcntl.ioctl(f, EVIOCGRAB, 1)  # only this program receives the remote's keys
     log(f"listening to the projector remote on {dev}")
     threading.Thread(target=mover, daemon=True).start()

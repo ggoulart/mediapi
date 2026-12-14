@@ -10,8 +10,9 @@ a failure here is harmless. No third-party logos are shipped in the repository.
   fetch-icons.py            only services without an icon yet
   fetch-icons.py --refresh  download them all again
 
-Icons go to ~/.cache/mediapi/icons/<id>.<ext>, fonts to ~/.cache/mediapi/fonts/<id>.<ext>. Icons of your own in
-~/.config/mediapi/icons/<id>.<ext> always win and are never downloaded over.
+Icons go to ~/.cache/mediapi/icons/<id>.<ext>, fonts to ~/.cache/mediapi/fonts/<id>.<ext>.
+Icons of your own in ~/.config/mediapi/icons/<id>.<ext> always win and are never
+downloaded over.
 """
 import http.client
 import ipaddress
@@ -82,9 +83,9 @@ class CheckedRedirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-# http(s) only, no proxies: no file:, ftp: or data: handlers
+# http(s) only, no proxies: no file:, ftp: or data: handlers (any other scheme is an error)
 OPENER = urllib.request.OpenerDirector()
-for handler in (HTTPHandler, HTTPSHandler, CheckedRedirect,
+for handler in (HTTPHandler, HTTPSHandler, CheckedRedirect, urllib.request.UnknownHandler,
                 urllib.request.HTTPErrorProcessor, urllib.request.HTTPDefaultErrorHandler):
     OPENER.add_handler(handler())
 

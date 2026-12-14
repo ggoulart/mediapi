@@ -23,6 +23,7 @@ done
 
 UPDATES=stable
 CONF=~/.config/mediapi/mediapi.conf
+# shellcheck source=/dev/null  # this Pi's own settings, outside the repository
 [ -f "$CONF" ] && . "$CONF"
 
 # tags mirror GitHub's: a release deleted there (a bad one) is no longer a candidate here

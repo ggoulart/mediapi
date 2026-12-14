@@ -2,7 +2,7 @@
 # Installs mediapi on a Raspberry Pi 5 running Raspberry Pi OS (Trixie, 64-bit, desktop/labwc).
 # Run it on the Pi itself, as the graphical session's user (with sudo):
 #   git clone <your copy of this repository> ~/mediapi && cd ~/mediapi && ./install.sh
-# After that, updates arrive by themselves: mediapi-update.timer pulls main once a day
+# After that, updates arrive by themselves: mediapi-update.timer installs the newest release
 # (update.sh) and installs the user-level part (install-user.sh). This script (sudo parts)
 # only needs to run again when system/ changes.
 # Options:
@@ -10,7 +10,6 @@
 #   --no-edid      don't pin the projector EDID (use if it isn't the XGIMI)
 set -euo pipefail
 cd "$(dirname "$0")"
-REPO=$PWD
 
 NORD=1; EDID=1
 for a in "$@"; do

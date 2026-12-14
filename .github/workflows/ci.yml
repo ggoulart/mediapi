@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"  # as on Raspberry Pi OS Trixie
+      - name: Python tests (home server, remote, icons, desktop shortcuts, data files)
+        run: python -m unittest discover -s tests -v
+      - name: Update script (releases, main, rewritten history)
+        run: bash tests/test-update.sh
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck install.sh install-user.sh update.sh bin/*.sh system/initramfs-hook-edid-xgimi tests/*.sh
+      - name: ruff
+        run: pipx run ruff==0.17.7 check .

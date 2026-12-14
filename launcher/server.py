@@ -19,7 +19,8 @@ FONT_DIR = Path.home() / ".cache/mediapi/fonts"
 FONT_TYPES = {"woff2": "font/woff2", "woff": "font/woff", "ttf": "font/ttf", "otf": "font/otf"}
 FONT_PATH = re.compile(r"/fonts/([a-z0-9-]+)\.(woff2|woff|ttf|otf)")
 ICON_PATH = re.compile(r"/icons/(user|site)/([a-z0-9-]+)\.(svg|png|webp|jpg)")
-VPN_TARGETS = {"br": ["connect", "Brazil"], "us": ["connect", "United_States"], "uk": ["connect", "United_Kingdom"], "off": ["disconnect"]}
+VPN_TARGETS = {"br": ["connect", "Brazil"], "us": ["connect", "United_States"],
+               "uk": ["connect", "United_Kingdom"], "off": ["disconnect"]}
 state = {"busy": None, "error": None, "home_seen": 0.0}
 lock = threading.Lock()
 

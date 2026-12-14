@@ -7,6 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 # local settings, kept out of the repository (see mediapi.conf.example)
 KEYBOARD_LAYOUT=us
+# shellcheck source=/dev/null  # this Pi's own settings, outside the repository
 [ -f ~/.config/mediapi/mediapi.conf ] && . ~/.config/mediapi/mediapi.conf
 
 mkdir -p ~/.config/mediapi ~/launcher/single-tab ~/bin ~/.config/systemd/user ~/.config/labwc ~/.config/wob \

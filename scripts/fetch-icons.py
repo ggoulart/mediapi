@@ -28,8 +28,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 HOME = Path.home()
-SERVICES = [HOME / ".config/mediapi/services.json", HOME / "launcher/services.json",
-            Path(__file__).resolve().parent.parent / "launcher/services.json"]
+SERVICES = [HOME / ".config/mediapi/services.json", HOME / ".local/share/mediapi/home/services.json",
+            Path(__file__).resolve().parent.parent / "home/services.json"]
 USER_ICONS = HOME / ".config/mediapi/icons"
 CACHE = HOME / ".cache/mediapi/icons"
 FONTS = HOME / ".cache/mediapi/fonts"

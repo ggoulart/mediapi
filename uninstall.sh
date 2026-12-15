@@ -1,5 +1,5 @@
 #!/bin/bash
-# Removes mediapi: the user-level part (uninstall-user.sh) and what install.sh put in the
+# Removes mediapi: the user-level part (scripts/uninstall-user.sh) and what install.sh put in the
 # system (Chromium policy, Wi-Fi and log settings, the XGIMI's display settings).
 # Run it on the Pi, as the desktop's user (it asks for sudo). Afterwards: reboot, and
 # delete ~/mediapi if you like.
@@ -12,7 +12,7 @@ cd "$(dirname "$0")"
 step() { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
 
 step "User files and services"
-./uninstall-user.sh "$@"
+./scripts/uninstall-user.sh "$@"
 
 step "System settings"
 sudo rm -f /etc/chromium/policies/managed/mediapi.json \

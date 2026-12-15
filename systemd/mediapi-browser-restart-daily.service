@@ -3,5 +3,5 @@ Description=Daily Chromium restart, while the home screen is showing
 [Service]
 Type=oneshot
 Environment=WAYLAND_DISPLAY=wayland-0
-ExecStart=%h/bin/browser-restart.sh --idle
+ExecStart=%h/.local/share/mediapi/scripts/browser-restart.sh --idle
 TimeoutStartSec=infinity

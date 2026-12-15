@@ -4,5 +4,5 @@ After=network-online.target
 [Service]
 Type=oneshot
 Environment=WAYLAND_DISPLAY=wayland-0
-ExecStart=%h/mediapi/update.sh --wait
+ExecStart=%h/mediapi/scripts/update.sh --wait
 TimeoutStartSec=infinity

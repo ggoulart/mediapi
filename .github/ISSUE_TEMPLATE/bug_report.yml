@@ -33,7 +33,7 @@ body:
     attributes:
       label: Logs
       description: >
-        From `journalctl --user -u launcher -u cec-remote -u mediapi-update -n 100`.
+        From `journalctl --user -u 'mediapi-*' -n 100`.
         Remove anything personal (addresses, names, e-mails).
       render: text
   - type: markdown

@@ -3,8 +3,8 @@
 # Run it on the Pi itself, as the desktop's user (it asks for sudo):
 #   git clone https://github.com/ggoulart/mediapi.git ~/mediapi && cd ~/mediapi && ./install.sh
 # Safe to run again. After that, updates arrive by themselves: mediapi-update.timer installs
-# the newest release (update.sh, then install-user.sh). This script (the sudo part) only
-# needs to run again when system/ changes. ./uninstall.sh removes it all.
+# the newest release (scripts/update.sh, then scripts/install-user.sh). This script (the sudo
+# part) only needs to run again when system/ or profiles/ change. ./uninstall.sh removes it all.
 # Options:
 #   --no-nordvpn   don't install NordVPN (no VPN, or Mullvad: see VPN in mediapi.conf.example)
 #   --edid         pin the XGIMI projector's display settings even if it isn't detected
@@ -67,11 +67,11 @@ else
 fi
 
 # The XGIMI's display settings (EDID) are pinned only when it is the screen connected
-# (same manufacturer and product as system/xgimi-edid.bin), unless --edid / --no-edid.
+# (same manufacturer and product as profiles/xgimi/xgimi-edid.bin), unless --edid / --no-edid.
 if [ "$EDID" = auto ]; then
   if python3 - <<'PY'
 import glob, sys
-want = open("system/xgimi-edid.bin", "rb").read()[8:12]  # manufacturer + product code
+want = open("profiles/xgimi/xgimi-edid.bin", "rb").read()[8:12]  # manufacturer + product code
 found = [open(f, "rb").read()[8:12] for f in glob.glob("/sys/class/drm/card*-HDMI-A-*/edid")]
 sys.exit(0 if want in found else 1)
 PY
@@ -97,8 +97,8 @@ fi
 
 if [ "$EDID" = 1 ]; then
   step "Projector EDID (avoids a black screen with a cursor)"
-  sudo install -Dm644 system/xgimi-edid.bin /usr/lib/firmware/edid/xgimi.bin
-  sudo install -Dm755 system/initramfs-hook-edid-xgimi /etc/initramfs-tools/hooks/edid-xgimi
+  sudo install -Dm644 profiles/xgimi/xgimi-edid.bin /usr/lib/firmware/edid/xgimi.bin
+  sudo install -Dm755 profiles/xgimi/initramfs-hook-edid-xgimi /etc/initramfs-tools/hooks/edid-xgimi
   CMD=/boot/firmware/cmdline.txt
   if ! grep -q "drm.edid_firmware" "$CMD"; then
     sudo cp "$CMD" "$CMD.bak"
@@ -121,10 +121,10 @@ sudo install -Dm644 system/chromium-policy.json /etc/chromium/policies/managed/m
 
 step "User files and services"
 sudo loginctl enable-linger "$me"
-./install-user.sh
-# wob, cec and cec-remote need the graphical session: they start at the next login
+./scripts/install-user.sh
+# the volume bar and the remote need the graphical session: they start at the next login
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then
-  systemctl --user restart wob.service cec.service cec-remote.service || true
+  systemctl --user restart mediapi-volume.service mediapi-cec.service mediapi-remote.service || true
   kill -HUP "$(pidof labwc)" 2>/dev/null || true
 fi
 

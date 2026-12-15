@@ -174,7 +174,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/browser/restart":
             # the extension's watchdog: the home screen stays stuck even after reloading
             print("home screen stuck after reloads: restarting Chromium", flush=True)
-            subprocess.Popen(["systemctl", "--user", "start", "--no-block", "browser-restart.service"])
+            subprocess.Popen(["systemctl", "--user", "start", "--no-block",
+                              "mediapi-browser-restart.service"])
             return self.send(202, "{}")
         if self.path == "/api/nudge":
             nudge_pointer()

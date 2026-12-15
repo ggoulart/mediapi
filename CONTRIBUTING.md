@@ -7,10 +7,10 @@ scripts and one HTML page, so a Raspberry Pi needs nothing beyond its own packag
 
 - **Tell us it works (or not) on your hardware**: a TV, projector, remote or Pi model we
   haven't tested. Open an issue with the *Bug report* form, even if everything works.
-- **Add a streaming service** to `launcher/services.json`: `id`, `name`, `url`, colours and,
+- **Add a streaming service** to `home/services.json`: `id`, `name`, `url`, colours and,
   if there is one, a logo address on Wikimedia Commons (`icon_url`). See *Make it yours* in
   the README for the fields.
-- **Add a VPN**: one small class in `launcher/vpn.py` with `command`, `status()`,
+- **Add a VPN**: one small class in `home/vpn.py` with `command`, `status()`,
   `connect(location)` and `disconnect()`, registered in `PROVIDERS`, with tests in
   `tests/test_vpn.py` for its status text.
 - **Fix a bug or improve something**: open an issue first for anything big, so we can agree
@@ -24,7 +24,7 @@ python3 -m unittest discover -s tests     # Python tests
 bash tests/test-update.sh                 # the updater, against a fake GitHub
 bash tests/test-install.sh                # install/uninstall, in a fake home folder
 bash tests/test-container.sh              # install.sh/uninstall.sh for real, in Docker (5-10 min)
-shellcheck *.sh bin/*.sh tests/*.sh
+shellcheck *.sh scripts/*.sh tests/*.sh
 ruff check .
 ```
 
@@ -32,10 +32,10 @@ None of this needs a Pi. The container test needs Docker; it is fastest on an ar
 machine (a Mac with Apple silicon), like the Pi. To try the home screen on your computer:
 
 ```sh
-cd launcher && python3 server.py          # then open http://localhost:8080/
+cd home && python3 server.py          # then open http://localhost:8080/
 ```
 
-On a Pi, `./install-user.sh` installs your working copy without sudo; set `UPDATES=main` in
+On a Pi, `scripts/install-user.sh` installs your working copy without sudo; set `UPDATES=main` in
 `~/.config/mediapi/mediapi.conf` if you don't want the daily update to replace it with the
 latest release.
 

@@ -6,7 +6,7 @@ from unittest import mock
 
 from helpers import load
 
-de = load("desktop_entries", "bin/desktop-entries.py")
+de = load("desktop_entries", "scripts/desktop-entries.py")
 
 
 class DesktopEntries(unittest.TestCase):

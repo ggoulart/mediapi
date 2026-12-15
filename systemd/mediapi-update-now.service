@@ -4,4 +4,4 @@ After=network-online.target
 [Service]
 Type=oneshot
 Environment=WAYLAND_DISPLAY=wayland-0
-ExecStart=%h/mediapi/update.sh --now
+ExecStart=%h/mediapi/scripts/update.sh --now

@@ -1,10 +1,10 @@
 #!/bin/bash
 # Removes mediapi's user-level part (no sudo): its services, home screen, scripts and
 # shortcuts, and puts back the desktop's own config files it replaced. Run by uninstall.sh.
-#   uninstall-user.sh           keeps your settings (~/.config/mediapi)
-#   uninstall-user.sh --purge   removes them too
+#   scripts/uninstall-user.sh           keeps your settings (~/.config/mediapi)
+#   scripts/uninstall-user.sh --purge   removes them too
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 PURGE=0
 for a in "$@"; do
   case "$a" in
@@ -19,11 +19,9 @@ systemctl --user disable --now "${units[@]}" 2>/dev/null || true
 for u in "${units[@]}"; do rm -f ~/.config/systemd/user/"$u"; done
 systemctl --user daemon-reload 2>/dev/null || true
 
-for f in bin/*.sh bin/*.py; do rm -f ~/bin/"$(basename "$f")"; done
-rm -rf ~/bin/__pycache__
-rmdir ~/bin 2>/dev/null || true  # only if nothing else of yours is in it
-rm -rf ~/launcher ~/.cache/mediapi
-rm -f ~/.config/autostart/mediapi-launcher.desktop ~/Desktop/0-home.desktop
+rm -rf ~/.local/share/mediapi ~/.cache/mediapi
+scripts/remove-1.0.sh
+rm -f ~/.config/autostart/mediapi-home.desktop ~/Desktop/0-home.desktop
 for f in ~/Desktop/*.desktop; do  # the services' shortcuts (marked by desktop-entries.py)
   if [ -f "$f" ] && grep -q '^X-Mediapi-Service=' "$f"; then rm -f "$f"; fi
 done

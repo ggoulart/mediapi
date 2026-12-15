@@ -6,7 +6,7 @@ from unittest import mock
 
 from helpers import load
 
-vpn = load("vpn", "launcher/vpn.py")
+vpn = load("vpn", "home/vpn.py")
 
 
 class Settings(unittest.TestCase):

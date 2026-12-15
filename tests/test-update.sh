@@ -1,5 +1,5 @@
 #!/bin/bash
-# update.sh against a fake GitHub (a local bare repository) and a fake Pi (a clone):
+# scripts/update.sh against a fake GitHub (a local bare repository) and a fake Pi (a clone):
 # releases, the main channel, version sorting, a deleted release, a rewritten history.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -15,18 +15,18 @@ git config --global advice.detachedHead false
 git init -q --bare "$tmp/github.git"
 git clone -q "$tmp/github.git" "$tmp/dev" 2>/dev/null
 cd "$tmp/dev"
-cp "$here/update.sh" .
+mkdir scripts && cp "$here/scripts/update.sh" scripts/
 # the real installer is replaced by one that reports what it would install
 # shellcheck disable=SC2016  # expanded by the fake installer, not here
-printf '#!/bin/bash\necho "install $(git describe --tags --always "$2") -> $(git describe --tags --always HEAD)"\n' > install-user.sh
-chmod +x update.sh install-user.sh
+printf '#!/bin/bash\necho "install $(git describe --tags --always "$2") -> $(git describe --tags --always HEAD)"\n' > scripts/install-user.sh
+chmod +x scripts/update.sh scripts/install-user.sh
 git add . && git commit -qm first && git push -q origin main
 git clone -q "$tmp/github.git" "$tmp/pi"
 
 fails=0
 check() {  # check <description> <expected output, or its end after "*">
   local got
-  got=$(cd "$tmp/pi" && ./update.sh --now 2>&1) || true
+  got=$(cd "$tmp/pi" && scripts/update.sh --now 2>&1) || true
   # shellcheck disable=SC2053  # $2 may be a pattern
   if [[ "$got" == $2 ]]; then echo "ok   $1"; else echo "FAIL $1: expected '$2', got '$got'"; fails=$((fails + 1)); fi
 }
@@ -53,6 +53,9 @@ release v2.0.0
 check "a rewritten history" "install v1.9.0 -> v2.0.0"
 settings UPDATES=beta
 check "an invalid setting" "UPDATES=beta: use stable or main"
+settings UPDATES=stable
+git rm -q scripts/install-user.sh && git commit -qm "1.0 layout" && git push -q origin HEAD:main && release v3.0.0
+check "not to a release from before the current layout" "v3.0.0 is from before mediapi's current layout:*"
 
 if [ "$fails" != 0 ]; then echo "update.sh: $fails failed"; exit 1; fi
 echo "update.sh: all passed"

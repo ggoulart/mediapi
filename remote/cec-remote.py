@@ -38,7 +38,7 @@ pos = None  # estimated cursor position; None = unknown (startup or touchpad use
 
 
 def log(msg):
-    print(msg, flush=True)  # goes to the journal (journalctl --user -u cec-remote)
+    print(msg, flush=True)  # goes to the journal (journalctl --user -u mediapi-remote)
 
 
 def run(*cmd):

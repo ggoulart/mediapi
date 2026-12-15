@@ -11,7 +11,7 @@ from unittest import mock
 
 from helpers import load
 
-fi = load("fetch_icons", "bin/fetch-icons.py")
+fi = load("fetch_icons", "scripts/fetch-icons.py")
 
 
 def png(width):

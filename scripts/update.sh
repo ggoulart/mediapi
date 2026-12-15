@@ -2,13 +2,13 @@
 # Updates from GitHub and installs. Which version, from ~/.config/mediapi/mediapi.conf:
 #   UPDATES=stable   the newest release (a vX.Y.Z tag), the default
 #   UPDATES=main     every commit on main (the latest work, less tested)
-#   update.sh --wait   daily (mediapi-update.timer, 06:45): applies only while the home screen
+#   scripts/update.sh --wait   daily (mediapi-update.timer, 06:45): applies only while the home screen
 #                      is showing, so nothing being watched is cut off; otherwise retries
 #                      every 30 min, giving up at 20:00
-#   update.sh --now    on request (mediapi-update-now.service): applies right away
-#   update.sh --force  reinstalls the current commit even if nothing is new (with --now/--wait)
+#   scripts/update.sh --now    on request (mediapi-update-now.service): applies right away
+#   scripts/update.sh --force  reinstalls the current commit even if nothing is new (with --now/--wait)
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
 
 WAIT=0; FORCE=0
@@ -39,6 +39,11 @@ esac
 old=$(git rev-parse HEAD)
 new=$(git rev-parse "$target^{commit}")
 name=$(git describe --tags --always "$new")
+if ! git cat-file -e "$new:scripts/install-user.sh" 2>/dev/null; then
+  # 1.0 installed elsewhere, under other service names: both would run side by side
+  echo "$name is from before mediapi's current layout: not going back to it (reinstall by hand)"
+  exit 0
+fi
 if [ "$old" = "$new" ] && [ "$FORCE" = 0 ]; then
   echo "already up to date ($name)"
   exit 0
@@ -58,4 +63,4 @@ fi
 # a checkout, not a merge: also works after a rewritten history, or going back a release
 git -c advice.detachedHead=false checkout -q --detach "$new"
 # the new commit's own installer does the rest
-exec ./install-user.sh --restart-changed "$old"
+exec ./scripts/install-user.sh --restart-changed "$old"

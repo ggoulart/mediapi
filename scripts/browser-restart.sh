@@ -42,4 +42,4 @@ fi
 # Its own transient unit, so Chromium outlives this oneshot service
 systemd-run --user --collect --unit="mediapi-browser-$(date +%s)" \
   -E WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}" -E XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" \
-  "$HOME/bin/kiosk.sh"
+  "$HOME/.local/share/mediapi/scripts/kiosk.sh"

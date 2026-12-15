@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: shellcheck
-        run: shellcheck *.sh bin/*.sh system/initramfs-hook-edid-xgimi tests/*.sh
+        run: shellcheck *.sh scripts/*.sh profiles/xgimi/initramfs-hook-edid-xgimi tests/*.sh
       - name: ruff
         run: pipx run ruff==0.17.7 check .
 

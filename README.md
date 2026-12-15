@@ -83,7 +83,7 @@ back the desktop's own config files it had replaced. Chromium and the VPN app st
 
 ### Services
 
-The tiles come from `launcher/services.json`. To change them on your Pi, create
+The tiles come from `home/services.json`. To change them on your Pi, create
 `~/.config/mediapi/services.json`: it is merged with the default list by `id`, so it only
 needs what differs.
 
@@ -112,7 +112,7 @@ An entry with a known `id` changes those fields (`"hidden": true` removes the ti
 ### Logos
 
 No logos are shipped, only their addresses (most point to Wikimedia Commons). At install,
-`bin/fetch-icons.py` downloads each one into `~/.cache/mediapi/icons/`: from `icon_url`, or,
+`scripts/fetch-icons.py` downloads each one into `~/.cache/mediapi/icons/`: from `icon_url`, or,
 without one, the icon the service's website publishes. Tiles show only the logo; the name,
 in the service's colours, appears only when there is no logo or it fails to load.
 
@@ -162,30 +162,45 @@ and the clone uses `git@github.com:<you>/mediapi.git`.
 
 ## How it works
 
+```
+install.sh  uninstall.sh   what you run
+home/           the home screen: server, page, services list, VPN
+extension/      the Chromium extension (single tab, self-healing)
+remote/         the HDMI-CEC remote
+scripts/        browser, volume, logos, shortcuts; update and user-level install
+config/         labwc keys and settings, volume bar, autostart, desktop shortcut
+systemd/        user services and timers (all mediapi-*)
+system/         system-wide settings, installed with sudo
+profiles/xgimi/ the XGIMI MoGo's display settings (EDID)
+tests/  docs/
+```
+
+Installed into `~/.local/share/mediapi` (the clone in `~/mediapi` is what updates).
+
 | Part | Files | What it does |
 |---|---|---|
-| Home screen | `launcher/server.py`, `launcher/index.html`, `launcher/services.json` | A local server (127.0.0.1:8080) serving the page, the services list, the icons and the VPN controls. Accepts only requests addressed to itself (Host/Origin checks). |
-| Logos | `bin/fetch-icons.py` | Downloads logos and fonts at install, only from public `http(s)` addresses. |
-| VPN | `launcher/vpn.py`, `server.py` (`/api/vpn`) | Calls the VPN's official app (NordVPN; Mullvad is supported but not yet tested on the hardware). Nothing turns the VPN on by itself. Another VPN is one small class in `vpn.py` (`status`, `connect`, `disconnect`). |
-| Remote | `bin/cec-keymap.py`, `bin/cec-remote.py`, `systemd/cec*.service` | The Pi presents itself to the TV as a CEC adapter so it receives the remote's keys, and turns them into tile navigation or mouse movement. |
-| Volume | `bin/vol.sh`, `bin/wob-run.sh`, `config/wob/`, `systemd/wob.service` | A volume bar over the video. |
-| Keys and startup | `config/labwc/`, `config/autostart/`, `bin/kiosk.sh` | F1/F2 shortcuts; opens Chromium fullscreen on the home screen. |
-| Single tab | `launcher/single-tab/`, `bin/browser.sh` | A small extension: going home closes the hidden tabs sites opened. It also watches the home screen. |
-| Self-healing | `launcher/single-tab/background.js`, `bin/browser-restart.sh`, `systemd/browser-restart*` | Every 30 s the extension checks the home screen; if it stops responding it is reloaded, and after 2 failed reloads Chromium restarts. Chromium also restarts daily at 07:00 (only while home is showing). |
-| Updates | `update.sh`, `install-user.sh`, `systemd/mediapi-update*` | Fetches the newest release (or `main`) and restarts only what changed. |
-| Desktop | `bin/desktop-entries.py`, `desktop/0-home.desktop` | One desktop shortcut per service, from the same list. |
-| System | `system/` | Chromium policy (no translate prompt, no autofill, never saves passwords), persistent logs, Wi-Fi power saving off, the XGIMI's display settings. |
+| Home screen | `home/server.py`, `home/index.html`, `home/services.json` | A local server (127.0.0.1:8080) serving the page, the services list, the icons and the VPN controls. Accepts only requests addressed to itself (Host/Origin checks). |
+| Logos | `scripts/fetch-icons.py` | Downloads logos and fonts at install, only from public `http(s)` addresses. |
+| VPN | `home/vpn.py`, `home/server.py` (`/api/vpn`) | Calls the VPN's official app (NordVPN; Mullvad is supported but not yet tested on the hardware). Nothing turns the VPN on by itself. Another VPN is one small class in `vpn.py` (`status`, `connect`, `disconnect`). |
+| Remote | `remote/`, `systemd/mediapi-cec.service`, `systemd/mediapi-remote.service` | The Pi presents itself to the TV as a CEC adapter so it receives the remote's keys, and turns them into tile navigation or mouse movement. |
+| Volume | `scripts/vol.sh`, `scripts/wob-run.sh`, `config/wob/`, `systemd/mediapi-volume.service` | A volume bar over the video. |
+| Keys and startup | `config/labwc/`, `config/autostart/`, `scripts/kiosk.sh` | F1/F2 shortcuts; opens Chromium fullscreen on the home screen. |
+| Single tab | `extension/`, `scripts/browser.sh` | A small extension: going home closes the hidden tabs sites opened. It also watches the home screen. |
+| Self-healing | `extension/background.js`, `scripts/browser-restart.sh`, `systemd/mediapi-browser-restart*` | Every 30 s the extension checks the home screen; if it stops responding it is reloaded, and after 2 failed reloads Chromium restarts. Chromium also restarts daily at 07:00 (only while home is showing). |
+| Updates | `scripts/update.sh`, `scripts/install-user.sh`, `systemd/mediapi-update*` | Fetches the newest release (or `main`) and restarts only what changed. |
+| Desktop | `scripts/desktop-entries.py`, `config/desktop/0-home.desktop` | One desktop shortcut per service, from the same list. |
+| System | `system/`, `profiles/xgimi/` | Chromium policy (no translate prompt, no autofill, never saves passwords), persistent logs, Wi-Fi power saving off; the XGIMI's display settings. |
 
-Logs: `journalctl --user -u cec-remote -u launcher -u browser-restart -u browser-restart-daily -u mediapi-update`.
+Logs: `journalctl --user -u 'mediapi-*'`.
 
 ## Known issues
 
 - **Black screen with only a cursor** (XGIMI): the projector's display settings didn't
-  arrive at boot. `install.sh` pins them (EDID, 1080p60) from `system/xgimi-edid.bin` when
+  arrive at boot. `install.sh` pins them (EDID, 1080p60) from `profiles/xgimi/xgimi-edid.bin` when
   the XGIMI is connected (`--edid` to pin them anyway).
 - **The remote does nothing**: the XGIMI only sends key presses to a device that announces
   itself as a libcec adapter (vendor id `0x001582`, `cec-follower` running, "menu active").
-  `cec.service` does this; other TVs may need something different.
+  `mediapi-cec.service` does this; other TVs may need something different.
 - **Streams stall**: Wi-Fi power saving is turned off (`system/wifi-powersave-off.conf`),
   since it caused latency spikes. If it still stalls, the Wi-Fi signal is the limit: use a
   cable or an access point near the screen. Check with `iw dev wlan0 get power_save`.
@@ -205,7 +220,7 @@ python3 -m unittest discover -s tests     # home server, VPN, remote, logos, sho
 bash tests/test-update.sh                 # the updater, against a fake GitHub
 bash tests/test-install.sh                # install and uninstall, in a fake home folder
 bash tests/test-container.sh              # install.sh/uninstall.sh for real, in a Raspberry Pi OS container (Docker)
-shellcheck *.sh bin/*.sh tests/*.sh
+shellcheck *.sh scripts/*.sh tests/*.sh
 ruff check .
 ```
 

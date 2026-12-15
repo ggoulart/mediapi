@@ -10,8 +10,8 @@ from unittest import mock
 
 from helpers import ROOT, load
 
-server = load("server", "launcher/server.py")
-DEFAULT_IDS = [s["id"] for s in json.loads((ROOT / "launcher/services.json").read_text())]
+server = load("server", "home/server.py")
+DEFAULT_IDS = [s["id"] for s in json.loads((ROOT / "home/services.json").read_text())]
 
 
 class Home(unittest.TestCase):

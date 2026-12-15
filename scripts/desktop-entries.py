@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Desktop shortcuts (~/Desktop/<id>.desktop), one per service of the home screen: the same
-list (launcher/services.json merged with ~/.config/mediapi/services.json) and icons.
+list (home/services.json merged with ~/.config/mediapi/services.json) and icons.
 Run by install-user.sh after fetch-icons.py. Shortcuts it made earlier for services no
 longer in the list are removed; other files on the Desktop are left alone."""
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "launcher"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "home"))
 import server  # noqa: E402  (services(): the merged list, with icons)
 
 DESKTOP = Path.home() / "Desktop"
@@ -15,7 +15,7 @@ MARK = "X-Mediapi-Service"
 
 def main():
     DESKTOP.mkdir(exist_ok=True)
-    browser = Path.home() / "bin/browser.sh"
+    browser = Path.home() / ".local/share/mediapi/scripts/browser.sh"
     wanted = set()
     for s in server.services():
         icon = "chromium"

@@ -5,7 +5,7 @@ from unittest import mock
 
 from helpers import load
 
-cec = load("cec_remote", "bin/cec-remote.py")
+cec = load("cec_remote", "remote/cec-remote.py")
 
 
 class Remote(unittest.TestCase):

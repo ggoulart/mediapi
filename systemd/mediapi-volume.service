@@ -2,7 +2,7 @@
 Description=Volume bar on top of fullscreen video (wob)
 [Service]
 Environment=WAYLAND_DISPLAY=wayland-0
-ExecStart=%h/bin/wob-run.sh
+ExecStart=%h/.local/share/mediapi/scripts/wob-run.sh
 Restart=always
 RestartSec=2
 [Install]

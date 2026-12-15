@@ -9,6 +9,8 @@ All notable changes to mediapi. Versions follow [semantic versioning](https://se
 - After a reboot the home screen could stay in a window instead of fullscreen: Chromium took
   longer than the fixed 6 s to open, and the F11 was sent before its window existed. It now
   waits for the window.
+- The versions in the home screen's corner were hard to read (contrast 2.3:1): now in the
+  same grey as the date (5.9:1), a little larger.
 
 ## [1.1.0] - 2026-12-15
 

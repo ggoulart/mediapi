@@ -13,7 +13,8 @@ All notable changes to mediapi. Versions follow [semantic versioning](https://se
 - `install.sh` checks the system first (Pi model, 64-bit, Trixie, labwc; `--force` to go on).
 - `uninstall.sh` / `uninstall-user.sh`: remove mediapi and put back the desktop's own config
   files it replaced (`--purge` also removes your settings).
-- Tests for installing and uninstalling, in CI.
+- Tests for installing and uninstalling, in CI; and `tests/test-container.sh`, which runs
+  install.sh and uninstall.sh for real in a Raspberry Pi OS container, on every pull request.
 
 ### Changed
 - The VPN footer's buttons come from the settings instead of being fixed in the page.
@@ -28,6 +29,7 @@ All notable changes to mediapi. Versions follow [semantic versioning](https://se
 - `install-user.sh` failed if `bin/` had a `__pycache__` folder: only scripts are copied.
 - `install.sh` stopped halfway when `$USER` wasn't set (under `sudo -u`, cron or containers).
 - A fresh install went back to the previous release at its first update.
+- Running install.sh over an installed copy kept the old home server running.
 
 ## [1.0.1] - 2026-12-14
 

@@ -23,11 +23,13 @@ git clone https://github.com/ggoulart/mediapi.git && cd mediapi
 python3 -m unittest discover -s tests     # Python tests
 bash tests/test-update.sh                 # the updater, against a fake GitHub
 bash tests/test-install.sh                # install/uninstall, in a fake home folder
+bash tests/test-container.sh              # install.sh/uninstall.sh for real, in Docker (5-10 min)
 shellcheck *.sh bin/*.sh tests/*.sh
 ruff check .
 ```
 
-None of this needs a Pi. To try the home screen on your computer:
+None of this needs a Pi. The container test needs Docker; it is fastest on an arm64
+machine (a Mac with Apple silicon), like the Pi. To try the home screen on your computer:
 
 ```sh
 cd launcher && python3 server.py          # then open http://localhost:8080/
@@ -36,6 +38,13 @@ cd launcher && python3 server.py          # then open http://localhost:8080/
 On a Pi, `./install-user.sh` installs your working copy without sudo; set `UPDATES=main` in
 `~/.config/mediapi/mediapi.conf` if you don't want the daily update to replace it with the
 latest release.
+
+## Pull requests
+
+`main` is protected: every change goes through a pull request from its own branch, and is
+merged (squashed into one commit) only when the checks pass: the tests, shellcheck, ruff and
+the container test, which installs and uninstalls mediapi for real in a Raspberry Pi OS
+stand-in. A new push to the pull request cancels its run still in progress.
 
 ## Guidelines
 

@@ -1,11 +1,20 @@
 name: CI
 
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * 1"  # Mondays: catches outside changes (packages, repositories, keys)
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# a new push to a pull request cancels its run still in progress
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   tests:
@@ -15,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"  # as on Raspberry Pi OS Trixie
-      - name: Python tests (home server, remote, icons, desktop shortcuts, data files)
+      - name: Python tests (home server, VPN, remote, icons, desktop shortcuts, data files)
         run: python -m unittest discover -s tests -v
       - name: Update script (releases, main, rewritten history)
         run: bash tests/test-update.sh
@@ -30,3 +39,29 @@ jobs:
         run: shellcheck *.sh bin/*.sh system/initramfs-hook-edid-xgimi tests/*.sh
       - name: ruff
         run: pipx run ruff==0.17.7 check .
+
+  # install.sh and uninstall.sh for real, in a Raspberry Pi OS stand-in (arm64, like the Pi)
+  container:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the release tags: a fresh install picks the newest one
+      - name: Anything besides docs changed?
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" != pull_request ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD)
+          echo "$files"
+          if grep -vqE '\.md$|^docs/|^LICENSE$|^\.github/(ISSUE_TEMPLATE/|pull_request_template)' <<<"$files"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install, install again, uninstall
+        if: steps.changes.outputs.run == 'true'
+        run: bash tests/test-container.sh
+      - name: Skipped (only docs changed)
+        if: steps.changes.outputs.run != 'true'
+        run: echo "Only documentation changed; the container test isn't needed."

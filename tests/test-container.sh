@@ -4,6 +4,7 @@
 # machine (a Mac with Apple silicon, GitHub's arm runners) it runs natively. 5-10 minutes.
 #   1. a fresh clone with the default settings installs the newest release, not main
 #   2. that release updates itself to this working copy (UPDATES=main), with its own updater
+#      (moving from 1.0's layout is covered by tests/test-install.sh)
 #   3. install.sh on this copy: twice, --edid, update on request
 #   4. uninstall.sh
 # shellcheck disable=SC2016  # the checks are strings, run inside the container
@@ -46,12 +47,13 @@ ok() { if pi "$2" >/dev/null 2>&1; then echo "ok   $1"; else echo "FAIL $1"; fai
 log() { pi "tail -25 $1" | sed 's/^/     | /'; }
 
 APP=.local/share/mediapi
-pi 'mkdir -p ~/.config/labwc ~/.config/mediapi && git -c init.defaultBranch=main clone -q /srv/mediapi.bundle ~/mediapi'
+pi 'mkdir -p ~/.config/labwc ~/.config/mediapi && git -c init.defaultBranch=main clone -q /srv/mediapi.bundle ~/mediapi
+    echo "<openbox_config>the desktop own config</openbox_config>" > ~/.config/labwc/rc.xml'
 newest=$(git -C "$tmp/repo" tag -l 'v[0-9]*' --sort=-v:refname | head -1)
 if [ -n "$newest" ]; then
   echo "--- 1. fresh clone, default settings"
-  # the release's own installer runs (an older one may need $USER)
-  pi "cd ~/mediapi && git checkout -q main && USER=pi ./install.sh >/tmp/1.log 2>&1" \
+  # the release's own installer runs
+  pi "cd ~/mediapi && git checkout -q main && ./install.sh --force >/tmp/1.log 2>&1" \
     || { echo "FAIL install of the newest release"; log /tmp/1.log; exit 1; }
   ok "switched to the newest release, $newest" "grep -q 'Installing the newest release, $newest' /tmp/1.log && [ \"\$(git -C ~/mediapi describe --tags)\" = $newest ]"
   ok "home server answers with $newest" "curl -fs -H 'Host: localhost:8080' localhost:8080/api/version | grep -q '\"$newest\"'"
@@ -64,8 +66,7 @@ if [ -n "$newest" ]; then
     '[ ! -e ~/launcher ] && [ ! -e ~/bin ] && [ ! -e ~/.config/systemd/user/launcher.service ] && [ -f ~/'$APP'/home/server.py ] && systemctl --user is-active mediapi-home.service'
 else
   echo "(no release tag: 1. and 2. skipped)"
-  pi 'echo "<openbox_config>the desktop own config</openbox_config>" > ~/.config/labwc/rc.xml
-      echo UPDATES=main > ~/.config/mediapi/mediapi.conf'
+  pi 'echo UPDATES=main > ~/.config/mediapi/mediapi.conf'
 fi
 
 echo "--- 3. install.sh on this copy"
@@ -93,7 +94,7 @@ ok "home server stopped" "! curl -fs -m 2 localhost:8080/"
 ok "system settings and boot command line back" \
   '[ ! -e /etc/chromium/policies/managed/mediapi.json ] && ! grep -q edid /boot/firmware/cmdline.txt'
 ok "the desktop's own config back, your settings kept" \
-  '{ [ -n "'"$newest"'" ] || grep -q "the desktop own config" ~/.config/labwc/rc.xml; } && [ -f ~/.config/mediapi/mediapi.conf ]'
+  'grep -q "the desktop own config" ~/.config/labwc/rc.xml && [ -f ~/.config/mediapi/mediapi.conf ]'
 
 if [ "$fails" != 0 ]; then echo "container: $fails failed"; exit 1; fi
 echo "container: all passed"

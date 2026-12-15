@@ -14,8 +14,9 @@ if [ -e ~/launcher/server.py ] || grep -qs '%h/launcher/server\.py' "$UNITS/laun
   rm -rf ~/launcher
   for f in browser.sh browser-restart.sh kiosk.sh vol.sh wob-run.sh fetch-icons.py desktop-entries.py \
            cec-keymap.py cec-remote.py; do
-    rm -f ~/bin/"$f"
+    rm -f ~/bin/"$f" ~/bin/__pycache__/"${f%.py}".*.pyc
   done
+  rmdir ~/bin/__pycache__ 2>/dev/null || true
   rmdir ~/bin 2>/dev/null || true  # only if nothing else of yours is in it
   rm -f ~/.config/autostart/mediapi-launcher.desktop
 fi

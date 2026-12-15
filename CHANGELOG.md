@@ -5,6 +5,8 @@ All notable changes to mediapi. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
 ### Added
 - VPN providers: NordVPN and Mullvad (Mullvad not yet tested on the hardware), chosen with
   `VPN` in `mediapi.conf` (`auto` picks the app installed; `none` hides the VPN footer).
@@ -63,6 +65,7 @@ First public release.
 - Self-healing: home screen watchdog, daily browser restart, persistent logs.
 - Automatic updates from GitHub releases (`UPDATES=stable`) or `main`.
 
-[Unreleased]: https://github.com/ggoulart/mediapi/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/ggoulart/mediapi/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ggoulart/mediapi/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/ggoulart/mediapi/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ggoulart/mediapi/releases/tag/v1.0.0

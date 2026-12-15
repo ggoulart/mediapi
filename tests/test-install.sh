@@ -54,14 +54,15 @@ ok "--purge removes your settings" '[ ! -e "$HOME/.config/mediapi" ]'
 
 # an install of mediapi 1.0: ~/launcher, ~/bin, services without the mediapi- prefix
 mkdir -p "$HOME/launcher/single-tab" "$HOME/.config/autostart"
-touch "$HOME/launcher/server.py" "$HOME/bin/kiosk.sh" "$HOME/bin/cec-remote.py" "$HOME/.config/autostart/mediapi-launcher.desktop"
+mkdir -p "$HOME/bin/__pycache__"
+touch "$HOME/launcher/server.py" "$HOME/bin/kiosk.sh" "$HOME/bin/cec-remote.py" "$HOME/bin/__pycache__/cec-remote.cpython-313.pyc" "$HOME/.config/autostart/mediapi-launcher.desktop"
 printf '[Service]\nExecStart=/usr/bin/python3 %%h/launcher/server.py\n' > "$UNITS/launcher.service"
 printf '[Service]\nExecStart=/usr/bin/python3 %%h/bin/cec-remote.py\n' > "$UNITS/cec-remote.service"
 printf '[Timer]\nOnCalendar=daily\n' > "$UNITS/browser-restart-daily.timer"
 "$here/install-user.sh" >/dev/null  # as 1.0's updater calls it
 ok "from 1.0: its files and services gone, the new ones in place" \
   '[ ! -e "$HOME/launcher" ] && [ ! -e "$HOME/bin/kiosk.sh" ] && [ ! -e "$UNITS/launcher.service" ] && [ ! -e "$UNITS/browser-restart-daily.timer" ] && [ ! -e "$HOME/.config/autostart/mediapi-launcher.desktop" ] && [ -f "$APP/home/server.py" ]'
-ok "from 1.0: your own files in ~/bin left alone" '[ -f "$HOME/bin/my-script.sh" ]'
+ok "from 1.0: your own files in ~/bin left alone" '[ -f "$HOME/bin/my-script.sh" ] && [ ! -e "$HOME/bin/__pycache__" ]'
 
 if [ "$fails" != 0 ]; then echo "install/uninstall: $fails failed"; exit 1; fi
 echo "install/uninstall: all passed"

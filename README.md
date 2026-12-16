@@ -8,7 +8,7 @@ own remote.**
 Plug the Pi into a TV or projector: your streaming services come up as large tiles, picked with
 the arrows and OK of the remote you already have. No keyboard, no mouse, no app store.
 
-![Home screen](docs/home-screen.jpg)
+![The home screen, driven with the arrows of the remote](docs/demo.gif)
 
 - **The TV's remote, nothing else**: over HDMI-CEC, arrows and OK pick a tile; inside a
   service they move the mouse and click. Back always returns home.

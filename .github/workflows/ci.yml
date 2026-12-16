@@ -11,10 +11,11 @@ on:
 permissions:
   contents: read
 
-# a new push to a pull request cancels its run still in progress
+# a new push to a pull request cancels its run still in progress; runs on main all finish,
+# so each merge gets its own result
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:

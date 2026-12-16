@@ -2,8 +2,11 @@
 
 [![CI](https://github.com/ggoulart/mediapi/actions/workflows/ci.yml/badge.svg)](https://github.com/ggoulart/mediapi/actions/workflows/ci.yml)
 
-Turns a Raspberry Pi plugged into a TV or projector into a streaming box: a home screen with
-your services as large tiles, driven by the TV's own remote.
+**A smart TV home screen with no ads and no tracking, on a Raspberry Pi 5, driven by your TV's
+own remote.**
+
+Plug the Pi into a TV or projector: your streaming services come up as large tiles, picked with
+the arrows and OK of the remote you already have. No keyboard, no mouse, no app store.
 
 ![Home screen](docs/home-screen.jpg)
 
